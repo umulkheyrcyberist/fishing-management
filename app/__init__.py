@@ -101,8 +101,24 @@ def create_app(config_name=None):
     def internal_server_error(e):
         return render_template("errors/500.html"), 500
 
-    # Create database tables if they do not exist
+    # Create database tables and default admin
     with app.app_context():
         db.create_all()
+
+        # Create default admin if it does not already exist
+        admin = User.query.filter_by(username="admin").first()
+
+        if admin is None:
+            admin = User(
+                username="admin",
+                email="admin@test.com",
+                full_name="Admin",
+                role="OWNER"
+            )
+
+            admin.set_password("Admin@12345")
+
+            db.session.add(admin)
+            db.session.commit()
 
     return app
