@@ -12,12 +12,14 @@ csrf = CSRFProtect()
 
 def create_app(config_name=None):
     if config_name is None:
-        config_name = os.getenv('FLASK_CONFIG', 'development')
+        config_name = os.getenv("FLASK_CONFIG", "development")
 
-    app = Flask(__name__, 
-                template_folder='../templates', 
-                static_folder='../static')
-    
+    app = Flask(
+        __name__,
+        template_folder="../templates",
+        static_folder="../static"
+    )
+
     app.config.from_object(config[config_name])
 
     # Initialize Extensions
@@ -25,12 +27,15 @@ def create_app(config_name=None):
     login_manager.init_app(app)
     csrf.init_app(app)
 
-    login_manager.login_view = 'auth.login'
-    login_manager.login_message_category = 'info'
+    login_manager.login_view = "auth.login"
+    login_manager.login_message_category = "info"
 
     # Ensure required runtime folders exist
-    for folder in ['uploads', 'reports', 'migrations', 'static/images']:
-        os.makedirs(os.path.join(app.root_path, '..', folder), exist_ok=True)
+    for folder in ["uploads", "reports", "migrations", "static/images"]:
+        os.makedirs(
+            os.path.join(app.root_path, "..", folder),
+            exist_ok=True
+        )
 
     # User loader
     from models.user import User
@@ -44,10 +49,12 @@ def create_app(config_name=None):
     def inject_global_vars():
         from models.business import Business
         from services.currency_service import CurrencyService
+
         biz = Business.query.first()
+
         return {
-            'business': biz,
-            'format_currency': CurrencyService.format_currency
+            "business": biz,
+            "format_currency": CurrencyService.format_currency
         }
 
     # Register Blueprints
@@ -84,14 +91,18 @@ def create_app(config_name=None):
     # Error Handlers
     @app.errorhandler(403)
     def forbidden(e):
-        return render_template('errors/403.html'), 403
+        return render_template("errors/403.html"), 403
 
     @app.errorhandler(404)
     def page_not_found(e):
-        return render_template('errors/404.html'), 404
+        return render_template("errors/404.html"), 404
 
     @app.errorhandler(500)
     def internal_server_error(e):
-        return render_template('errors/500.html'), 500
+        return render_template("errors/500.html"), 500
+
+    # Create database tables if they do not exist
+    with app.app_context():
+        db.create_all()
 
     return app
