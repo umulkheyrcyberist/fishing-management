@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - INAMACALIN FISHING{% endblock %}
+
+{% block auth_content %}
+<div class="row justify-content-center align-items-center min-vh-100">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <i class="fa-solid fa-fish-fins fa-3x mb-2"></i>
+                <h4 class="fw-bold m-0">INAMACALIN FISHING</h4>
+                <small class="text-light">Management & Accounting System</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        <label class="form-label font-weight-bold">Username or Email</label>
+                        {{ form.username(class="form-control form-control-lg", placeholder="Enter username") }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label font-weight-bold">Password</label>
+                        {{ form.password(class="form-control form-control-lg", placeholder="Enter password") }}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.remember(class="form-check-input") }}
+                        <label class="form-check-label">Remember Me</label>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary btn-lg fw-bold") }}
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center text-muted py-3">
+                <small>&copy; INAMACALIN Fishing ERP</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

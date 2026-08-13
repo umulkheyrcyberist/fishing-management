@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}500 Internal Error{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-1 text-secondary fw-bold">500</h1>
+    <h3 class="fw-bold">Server Error</h3>
+    <p class="text-muted">An internal application error occurred. Please contact system admin.</p>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+{% endblock %}

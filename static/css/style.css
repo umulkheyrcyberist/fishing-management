@@ -1,0 +1,37 @@
+:root {
+    --navy-primary: #0F172A;
+    --blue-accent: #2563EB;
+    --bg-light: #F8FAFC;
+}
+
+body {
+    background-color: var(--bg-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.bg-navy {
+    background-color: var(--navy-primary) !important;
+}
+
+.text-navy {
+    color: var(--navy-primary);
+}
+
+#sidebar-wrapper {
+    min-height: 100vh;
+    width: 250px;
+}
+
+.card-kpi {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s;
+}
+
+.card-kpi:hover {
+    transform: translateY(-3px);
+}
+
+.table th {
+    font-weight: 600;
+}

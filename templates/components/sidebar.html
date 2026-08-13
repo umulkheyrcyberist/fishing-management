@@ -1,0 +1,23 @@
+<div class="bg-navy text-white sidebar border-end" id="sidebar-wrapper">
+    <div class="sidebar-heading text-center py-4 border-bottom">
+        <i class="fa-solid fa-fish-fins fa-2x text-primary mb-2"></i>
+        <h5 class="fw-bold m-0 text-white">INAMACALIN</h5>
+        <small class="text-muted">Fishing ERP v1.0</small>
+    </div>
+    <div class="list-group list-group-flush my-2">
+        <a href="{{ url_for('dashboard.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-chart-pie me-2"></i>Dashboard</a>
+        <a href="{{ url_for('fish.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-fish me-2"></i>Fish Species</a>
+        <a href="{{ url_for('inventory.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-boxes-stacked me-2"></i>Inventory</a>
+        <a href="{{ url_for('sales.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-cart-shopping me-2"></i>Sales</a>
+        <a href="{{ url_for('purchases.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-truck-ramp-box me-2"></i>Purchases</a>
+        <a href="{{ url_for('customers.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-users me-2"></i>Customers</a>
+        <a href="{{ url_for('suppliers.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-handshake me-2"></i>Suppliers</a>
+        <a href="{{ url_for('payments.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-money-bill-transfer me-2"></i>Payments</a>
+        <a href="{{ url_for('expenses.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-wallet me-2"></i>Expenses</a>
+        <a href="{{ url_for('reports.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Reports</a>
+        {% if current_user.has_role('OWNER', 'MANAGER') %}
+        <a href="{{ url_for('users.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-users-gear me-2"></i>Users</a>
+        <a href="{{ url_for('settings.index') }}" class="list-group-item list-group-item-action bg-transparent text-white"><i class="fa-solid fa-gear me-2"></i>Settings</a>
+        {% endif %}
+    </div>
+</div>

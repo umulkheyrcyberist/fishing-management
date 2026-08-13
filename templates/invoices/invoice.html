@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sale Invoice {{ sale.invoice_number }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #0F172A; }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #2563EB; padding-bottom: 10px; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .table th, .table td { border: 1px solid #CBD5E1; padding: 8px; text-align: left; }
+        .table th { background-color: #0F172A; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h2>INAMACALIN FISHING</h2>
+            <p>Sales Invoice #{{ sale.invoice_number }}</p>
+        </div>
+        <div>
+            <p>Date: {{ sale.sale_date.strftime('%Y-%m-%d') }}</p>
+            <p>Customer: {{ sale.customer.full_name }}</p>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Fish Species</th>
+                <th>Weight (KG)</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ sale.fish.name }}</td>
+                <td>{{ sale.weight_kg }} KG</td>
+                <td>${{ sale.unit_price }}</td>
+                <td>${{ sale.total }}</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

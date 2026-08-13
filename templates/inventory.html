@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Stock - INAMACALIN FISHING{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-navy"><i class="fa-solid fa-boxes-stacked me-2"></i>Fish Stock Valuation</h3>
+    <button class="btn btn-warning text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#adjustModal">
+        <i class="fa-solid fa-sliders me-1"></i>Adjust Stock / Log Spoilage
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Code</th>
+                        <th>Fish Name</th>
+                        <th>Species</th>
+                        <th>Stock (KG)</th>
+                        <th>Avg Unit Cost</th>
+                        <th>Valuation</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv, fish in inventories %}
+                    <tr>
+                        <td class="fw-bold">{{ fish.code }}</td>
+                        <td>{{ fish.name }}</td>
+                        <td>{{ fish.species }}</td>
+                        <td class="fw-bold {{ 'text-danger' if inv.weight_kg_in_stock <= fish.min_stock_level else 'text-success' }}">
+                            {{ inv.weight_kg_in_stock }} KG
+                        </td>
+                        <td>{{ format_currency(inv.avg_unit_cost) }}</td>
+                        <td class="fw-bold">{{ format_currency(inv.weight_kg_in_stock * inv.avg_unit_cost) }}</td>
+                        <td>{{ inv.last_updated.strftime('%Y-%m-%d %H:%M') if inv.last_updated else '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center p-4 text-muted">No inventory records available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Movement Logs -->
+<h5 class="fw-bold mb-3">Recent Stock Movements</h5>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Type</th>
+                    <th>Fish</th>
+                    <th>Weight (KG)</th>
+                    <th>Reference</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in movements %}
+                <tr>
+                    <td>
+                        <span class="badge bg-{{ 'success' if m.movement_type == 'IN' else ('danger' if m.movement_type in ['OUT', 'SPOILED', 'DAMAGED'] else 'info') }}">
+                            {{ m.movement_type }}
+                        </span>
+                    </td>
+                    <td>{{ m.fish.name }}</td>
+                    <td>{{ m.weight_kg }} KG</td>
+                    <td>{{ m.reference or '-' }}</td>
+                    <td>{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted p-3">No stock movement logs.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Stock Adjustment Modal -->
+<div class="modal fade" id="adjustModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('inventory.adjust') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">Adjust Stock Level / Log Damage</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Fish Species</label>
+                        <select name="fish_id" class="form-select" required>
+                            {% for inv, fish in inventories %}
+                            <option value="{{ fish.id }}">{{ fish.name }} (Current: {{ inv.weight_kg_in_stock }} KG)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Movement / Reason Type</label>
+                        <select name="movement_type" class="form-select">
+                            <option value="ADJUSTMENT">Stock Count Adjustment</option>
+                            <option value="SPOILED">Spoiled / Rotten Fish</option>
+                            <option value="DAMAGED">Damaged in Transit</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">New Total Weight (KG)</label><input type="number" step="0.01" name="weight_kg" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Notes / Reason</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-warning">Apply Stock Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

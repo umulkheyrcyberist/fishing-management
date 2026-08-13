@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales - INAMACALIN FISHING{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-navy"><i class="fa-solid fa-cart-shopping me-2"></i>Sales & Wholesale Invoicing</h3>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSaleModal">
+        <i class="fa-solid fa-plus me-1"></i>New Sale Invoice
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Customer</th>
+                        <th>Fish Item</th>
+                        <th>Weight (KG)</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Status</th>
+                        <th>PDF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in pagination.items %}
+                    <tr>
+                        <td class="fw-bold">{{ s.invoice_number }}</td>
+                        <td>{{ s.customer.full_name }}</td>
+                        <td>{{ s.fish.name }}</td>
+                        <td>{{ s.weight_kg }} KG</td>
+                        <td class="fw-bold text-success">{{ format_currency(s.total) }}</td>
+                        <td>{{ format_currency(s.paid_amount) }}</td>
+                        <td><span class="badge bg-{{ 'success' if s.payment_status == 'Paid' else 'warning' }}">{{ s.payment_status }}</span></td>
+                        <td>
+                            <a href="{{ url_for('sales.invoice_pdf', id=s.id) }}" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-file-pdf"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center p-4 text-muted">No sales logged.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% include 'components/pagination.html' %}
+
+<!-- Add Sale Modal -->
+<div class="modal fade" id="addSaleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('sales.add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Create Sales Invoice</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Customer</label>
+                            <select name="customer_id" class="form-select" required>
+                                {% for c in customers %}
+                                <option value="{{ c.id }}">{{ c.full_name }} ({{ c.customer_type }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fish Species</label>
+                            <select name="fish_id" class="form-select" required>
+                                {% for f in fishes %}
+                                <option value="{{ f.id }}">{{ f.name }} - Selling Price: ${{ f.selling_price }}/KG</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4"><label class="form-label">Quantity / Boxes</label><input type="number" step="0.01" name="quantity" class="form-control" value="1.00" required></div>
+                        <div class="col-md-4"><label class="form-label">Total Weight (KG)</label><input type="number" step="0.01" name="weight_kg" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label">Unit Price / KG ($)</label><input type="number" step="0.01" name="unit_price" class="form-control" required></div>
+                        <div class="col-md-6"><label class="form-label">Discount ($)</label><input type="number" step="0.01" name="discount" class="form-control" value="0.00"></div>
+                        <div class="col-md-6"><label class="form-label">Paid Amount Upfront ($)</label><input type="number" step="0.01" name="paid_amount" class="form-control" value="0.00"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

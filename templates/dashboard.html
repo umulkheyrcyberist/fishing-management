@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - INAMACALIN FISHING{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-navy"><i class="fa-solid fa-chart-line me-2"></i>Executive Dashboard</h3>
+    <div>
+        <a href="{{ url_for('sales.index') }}" class="btn btn-primary btn-sm me-1"><i class="fa-solid fa-cart-shopping me-1"></i>New Sale</a>
+        <a href="{{ url_for('purchases.index') }}" class="btn btn-success btn-sm me-1"><i class="fa-solid fa-truck-ramp-box me-1"></i>New Purchase</a>
+        <a href="{{ url_for('expenses.index') }}" class="btn btn-danger btn-sm"><i class="fa-solid fa-receipt me-1"></i>Add Expense</a>
+    </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-kpi bg-primary text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-uppercase small fw-bold">Today's Sales</span>
+                    <h4 class="mb-0 fw-bold">{{ format_currency(today_sales) }}</h4>
+                </div>
+                <i class="fa-solid fa-cash-register fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi bg-secondary text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-uppercase small fw-bold">Today's Purchases</span>
+                    <h4 class="mb-0 fw-bold">{{ format_currency(today_purchases) }}</h4>
+                </div>
+                <i class="fa-solid fa-boxes-packing fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi bg-danger text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-uppercase small fw-bold">Today's Expenses</span>
+                    <h4 class="mb-0 fw-bold">{{ format_currency(today_expenses) }}</h4>
+                </div>
+                <i class="fa-solid fa-wallet fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi bg-success text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-uppercase small fw-bold">Today's Profit</span>
+                    <h4 class="mb-0 fw-bold">{{ format_currency(today_profit) }}</h4>
+                </div>
+                <i class="fa-solid fa-sack-dollar fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-muted fw-bold">CASH BALANCE</small>
+            <h5 class="fw-bold text-dark m-0">{{ format_currency(cash_balance) }}</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-muted fw-bold">TOTAL INVENTORY VALUE</small>
+            <h5 class="fw-bold text-info m-0">{{ format_currency(inventory_value) }}</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-muted fw-bold">CUSTOMER RECEIVABLES</small>
+            <h5 class="fw-bold text-warning m-0">{{ format_currency(customer_receivables) }}</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-muted fw-bold">SUPPLIER PAYABLES</small>
+            <h5 class="fw-bold text-danger m-0">{{ format_currency(supplier_payables) }}</h5>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock & Recent Sales -->
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Low Stock Alerts</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fish</th>
+                            <th>Current Stock</th>
+                            <th>Min Required</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fish, inv in low_stock_fish %}
+                        <tr>
+                            <td>{{ fish.name }} ({{ fish.species }})</td>
+                            <td><span class="badge bg-danger">{{ inv.weight_kg_in_stock }} KG</span></td>
+                            <td>{{ fish.min_stock_level }} KG</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted p-3">All stock levels healthy.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Sales Invoices</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in recent_sales %}
+                        <tr>
+                            <td><a href="{{ url_for('sales.index') }}" class="fw-bold text-decoration-none">{{ sale.invoice_number }}</a></td>
+                            <td>{{ sale.customer.full_name }}</td>
+                            <td>{{ format_currency(sale.total) }}</td>
+                            <td><span class="badge bg-{{ 'success' if sale.payment_status == 'Paid' else 'warning' }}">{{ sale.payment_status }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted p-3">No recent sales.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Customers - INAMACALIN FISHING{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-navy"><i class="fa-solid fa-users me-2"></i>Customer Directory</h3>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+        <i class="fa-solid fa-user-plus me-1"></i>Add Customer
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('customers.index') }}" class="row g-2">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" placeholder="Search customer name or code..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100"><i class="fa-solid fa-search me-1"></i>Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Code</th>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th>Credit Limit</th>
+                        <th>Current Balance</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in pagination.items %}
+                    <tr>
+                        <td class="fw-bold">{{ c.customer_code }}</td>
+                        <td>{{ c.full_name }}</td>
+                        <td>{{ c.phone or '-' }}</td>
+                        <td><span class="badge bg-info text-dark">{{ c.customer_type }}</span></td>
+                        <td>{{ format_currency(c.credit_limit) }}</td>
+                        <td class="fw-bold {{ 'text-danger' if c.current_balance > 0 else 'text-success' }}">
+                            {{ format_currency(c.current_balance) }}
+                        </td>
+                        <td><span class="badge bg-{{ 'success' if c.status == 'Active' else 'secondary' }}">{{ c.status }}</span></td>
+                        <td>
+                            {% if current_user.has_role('OWNER', 'MANAGER') %}
+                            <form method="POST" action="{{ url_for('customers.delete', id=c.id) }}" class="d-inline" onsubmit="return confirm('Delete customer?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center p-4 text-muted">No customers found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% include 'components/pagination.html' %}
+
+<!-- Add Customer Modal -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('customers.add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Add New Customer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Full Name</label><input type="text" name="full_name" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2"></textarea></div>
+                    <div class="mb-3">
+                        <label class="form-label">Customer Type</label>
+                        <select name="customer_type" class="form-select">
+                            <option value="Retail">Retail</option>
+                            <option value="Wholesale">Wholesale</option>
+                            <option value="Business">Business</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Credit Limit ($)</label><input type="number" step="0.01" name="credit_limit" class="form-control" value="0.00"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

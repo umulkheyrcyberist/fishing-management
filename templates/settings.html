@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}System Settings - INAMACALIN FISHING{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white">
+                <h5 class="m-0"><i class="fa-solid fa-gear me-2"></i>Business Profile & Currency Settings</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('settings.index') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Company / Trading Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ business.name }}" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ business.phone or '' }}"></div>
+                        <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ business.email or '' }}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="2">{{ business.address or '' }}</textarea>
+                    </div>
+                    <hr>
+                    <h6 class="fw-bold mb-3">Currency & Conversion Settings</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Base Currency</label>
+                            <select name="currency" class="form-select">
+                                <option value="USD" {{ 'selected' if business.currency == 'USD' else '' }}>USD ($)</option>
+                                <option value="SLSH" {{ 'selected' if business.currency == 'SLSH' else '' }}>SLSH (Somaliland Shilling)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Exchange Rate (1 USD = ? SLSH)</label>
+                            <input type="number" step="0.0001" name="exchange_rate" class="form-control" value="{{ business.exchange_rate }}">
+                        </div>
+                    </div>
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Save Configuration</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

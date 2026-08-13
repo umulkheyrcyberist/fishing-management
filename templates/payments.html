@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Payments - INAMACALIN FISHING{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-navy"><i class="fa-solid fa-money-bill-transfer me-2"></i>Payments & Collections</h3>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPaymentModal">
+        <i class="fa-solid fa-plus me-1"></i>Record Payment
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Payment #</th>
+                        <th>Type</th>
+                        <th>Party</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pagination.items %}
+                    <tr>
+                        <td class="fw-bold">{{ p.payment_number }}</td>
+                        <td><span class="badge bg-{{ 'success' if p.payment_type == 'Customer' else 'primary' }}">{{ p.payment_type }}</span></td>
+                        <td>{{ p.customer.full_name if p.customer else (p.supplier.name if p.supplier else '-') }}</td>
+                        <td class="fw-bold">{{ format_currency(p.amount) }}</td>
+                        <td>{{ p.payment_method }}</td>
+                        <td>{{ p.reference or '-' }}</td>
+                        <td>{{ p.payment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center p-4 text-muted">No payments logged yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% include 'components/pagination.html' %}
+
+<!-- Add Payment Modal -->
+<div class="modal fade" id="addPaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('payments.add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Record Payment / Settlement</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Payment Category</label>
+                        <select name="payment_type" id="payment_type_select" class="form-select" required onchange="togglePartySelect()">
+                            <option value="Customer">Customer Collection</option>
+                            <option value="Supplier">Supplier Settlement</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="customer_select_group">
+                        <label class="form-label">Customer</label>
+                        <select name="customer_id" class="form-select">
+                            {% for c in customers %}
+                            <option value="{{ c.id }}">{{ c.full_name }} (Balance: ${{ c.current_balance }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3 d-none" id="supplier_select_group">
+                        <label class="form-label">Supplier</label>
+                        <select name="supplier_id" class="form-select">
+                            {% for s in suppliers %}
+                            <option value="{{ s.id }}">{{ s.name }} (Balance: ${{ s.current_balance }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Amount ($)</label><input type="number" step="0.01" name="amount" class="form-control" required></div>
+                    <div class="mb-3">
+                        <label class="form-label">Method</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank">Bank Transfer</option>
+                            <option value="Mobile Money">Zaad / EVC / Sahal</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Transaction Reference #</label><input type="text" name="reference" class="form-control"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-success">Save Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePartySelect() {
+    const type = document.getElementById('payment_type_select').value;
+    if (type === 'Customer') {
+        document.getElementById('customer_select_group').classList.remove('d-none');
+        document.getElementById('supplier_select_group').classList.add('d-none');
+    } else {
+        document.getElementById('customer_select_group').classList.add('d-none');
+        document.getElementById('supplier_select_group').classList.remove('d-none');
+    }
+}
+</script>
+{% endblock %}
